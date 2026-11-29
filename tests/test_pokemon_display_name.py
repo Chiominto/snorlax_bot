@@ -40,6 +40,15 @@ class PokemonDisplayNameTests(unittest.TestCase):
         )
         self.assertEqual(get_rarity("Meganium"), "superrare")
 
+    def test_golden_mega_uses_golden_mega_emoji(self):
+        display_name = get_display_name("Golden Mega Ampharos #7030", dex=True)
+
+        self.assertEqual(
+            display_name,
+            f"{rarity_meta['golden mega']['emoji']} Ampharos #7030",
+        )
+        self.assertEqual(get_rarity("Golden Mega Ampharos"), "golden mega")
+
     @patch("utils.functions.pokemon_func.get_dex_number_by_name", return_value=9140)
     def test_missing_inline_dex_suffix_uses_resolved_number(self, _get_dex_number):
         display_name = get_display_name("Kabuto", dex=True)

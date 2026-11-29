@@ -209,6 +209,9 @@ def get_rarity(pokemon: str):
     name, _ = _strip_dex_number_suffix(pokemon)
     name = name.lower()
 
+    if "golden" in name and ("mega " in name or "mega-" in name):
+        return "golden mega"
+
     if "golden" in name:
         return "golden"
 

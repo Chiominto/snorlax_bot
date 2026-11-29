@@ -185,6 +185,7 @@ class CELESTIAL_ROLES:
 #       CELESTIAL_EMOJIS
 # 💦☁────────────────────────────────────────────💦☁
 class CELESTIAL_EMOJIS:
+    golden_mega = "<:goldenmega:1493002993795338270>"
 
     lordfry = "<:LordFry:1490453099008102410>"
     burnt_fry = "<:Burnt_Fry_Box:1548296114392928346>"
