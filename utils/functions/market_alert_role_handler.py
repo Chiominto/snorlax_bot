@@ -86,6 +86,15 @@ async def market_alert_role_remove_handler(
             content=f"Your market alert limit has been decreased due to {role.name} role removal.",
             embed=embed,
         )
+    except discord.Forbidden as e:
+        pretty_log(
+            message=(
+                f"Could not DM member '{member.display_name}' (ID: {member.id}) "
+                f"about decreased max alerts: {e}"
+            ),
+            tag="warn",
+            label="Role Remove Event",
+        )
     except Exception as e:
         pretty_log(
             message=(
@@ -129,6 +138,15 @@ async def market_alert_role_add_handler(
             name=member.display_name, icon_url=member.display_avatar.url
         )
         await member.send(embed=embed)
+    except discord.Forbidden as e:
+        pretty_log(
+            message=(
+                f"Could not DM member '{member.display_name}' (ID: {member.id}) "
+                f"about increased max alerts: {e}"
+            ),
+            tag="warn",
+            label="Role Add Event",
+        )
     except Exception as e:
         pretty_log(
             message=(

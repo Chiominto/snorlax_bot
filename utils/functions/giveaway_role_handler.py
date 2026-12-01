@@ -17,21 +17,21 @@ from utils.logs.debug_log import debug_log, enable_debug
 from utils.logs.pretty_log import pretty_log
 
 
-async def send_ga_info_dm(member: discord.Member, embed: discord.Embed):
+async def send_ga_info_dm(bot: discord.Client, member: discord.Member, embed: discord.Embed):
     # Try to send DM to user with giveaway info
     try:
         await member.send(embed=embed)
-    except discord.Forbidden:
+    except discord.Forbidden as e:
         pretty_log(
             message=(
                 f"Could not send giveaway info DM to member '{member.display_name}' "
-                f"(ID: {member.id}) due to closed DMs."
+                f"(ID: {member.id}): {e}"
             ),
             tag="info",
             label="Giveaway Info DM",
         )
         # Fallback -send message to personal channel or public channel
-        personal_channel_id = await fetch_member_channel_id(member.id)
+        personal_channel_id = await fetch_member_channel_id(bot, member.id)
         public_channel_id = CELESTIAL_TEXT_CHANNELS.off_topic
         channel_id = personal_channel_id or public_channel_id
         channel = member.guild.get_channel(channel_id)
@@ -48,6 +48,15 @@ async def send_ga_info_dm(member: discord.Member, embed: discord.Embed):
                     tag="error",
                     label="Giveaway Info DM Fallback",
                 )
+        else:
+            pretty_log(
+                message=(
+                    f"Fallback channel {channel_id} not found for member "
+                    f"'{member.display_name}' (ID: {member.id}); giveaway info was not sent."
+                ),
+                tag="warn",
+                label="Giveaway Info DM Fallback",
+            )
 
 
 async def giveaway_role_add_handler(
@@ -84,7 +93,7 @@ async def giveaway_role_add_handler(
             color=discord.Color.red(),
         )
         embed = design_embed(embed=embed, user=member)
-        await send_ga_info_dm(member, embed)
+        await send_ga_info_dm(bot, member, embed)
 
     # Handle extra entries role - update giveaway entry with new extra entries
     elif role.id in Extra_Entries:
@@ -121,7 +130,7 @@ async def giveaway_role_add_handler(
         embed = design_embed(
             embed=embed, user=member, thumbnail_url=random_ga_thumbnail_url()
         )
-        await send_ga_info_dm(member, embed)
+        await send_ga_info_dm(bot, member, embed)
     else:
         return
 
@@ -165,7 +174,7 @@ async def giveaway_role_remove_handler(
             color=discord.Color.red(),
         )
         embed = design_embed(embed=embed, user=member)
-        await send_ga_info_dm(member, embed)
+        await send_ga_info_dm(bot, member, embed)
 
     # Handle extra entries role removed - update giveaway entry with new reduced entries
     elif role.id in Extra_Entries:
@@ -202,6 +211,6 @@ async def giveaway_role_remove_handler(
         embed = design_embed(
             embed=embed, user=member, thumbnail_url=random_ga_thumbnail_url()
         )
-        await send_ga_info_dm(member, embed)
+        await send_ga_info_dm(bot, member, embed)
     else:
         return
