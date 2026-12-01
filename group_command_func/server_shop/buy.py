@@ -317,6 +317,16 @@ class BalloonButton(discord.ui.Button):
             )
             return
 
+        view = self.view
+        if isinstance(view, BalloonPopView):
+            if view.choice_made:
+                await interaction.response.send_message(
+                    "This dart choice is already being processed.", ephemeral=True
+                )
+                return
+            view.choice_made = True
+            view.stop()
+
         debug_log(
             f"BalloonButton.callback triggered for balloon '{self.balloon_name}' and dart '{self.dart_name}' by user '{interaction.user}'."
         )
@@ -352,6 +362,7 @@ class BalloonPopView(discord.ui.View):
         self.dart_name = dart_name
         self.testing = testing
         self.message = None  # To store the message object after sending the embed
+        self.choice_made = False
 
         for balloon in balloon_options:
             balloon_display_name = balloon.title()  # Capitalize for display
@@ -367,6 +378,31 @@ class BalloonPopView(discord.ui.View):
                     testing=testing,
                     message=self.message,
                 )
+            )
+
+    async def on_timeout(self):
+        if self.choice_made:
+            return
+
+        processing_dart_purchase.discard(self.dart_name)
+        if self.message is None:
+            return
+
+        try:
+            await self.message.edit(
+                content="Balloon choice timed out. Please try again.",
+                embed=None,
+                view=None,
+            )
+        except discord.NotFound:
+            debug_log(
+                f"Timed-out dart choice message for '{self.dart_name}' was already deleted."
+            )
+        except discord.HTTPException as error:
+            pretty_log(
+                "error",
+                f"Failed to update timed-out dart choice message for '{self.dart_name}': {error}",
+                label="Server Shop",
             )
 
 
