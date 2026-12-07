@@ -12,7 +12,6 @@ REQUIRED_ROLES = [
 ALLOWED_JOIN_ROLES = [CELESTIAL_ROLES.celestialnova_, CELESTIAL_ROLES.cosmic_catch_goal]
 BLACKLISTED_ROLES = [
     CELESTIAL_ROLES.out_of_orbit,
-    CELESTIAL_ROLES.muted,
     CELESTIAL_ROLES.grounded,
     CELESTIAL_ROLES.coin_saver,
 ]
