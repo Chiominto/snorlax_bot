@@ -17,6 +17,9 @@ from utils.functions.pokemeow_reply import get_pokemeow_reply_or_interaction_mem
 from utils.listener_func.rarespawn_listener import add_points_to_member
 from utils.logs.debug_log import debug_log, enable_debug
 from utils.logs.pretty_log import pretty_log
+from utils.functions.burger_shop import is_burger_shop_ongoing
+
+
 
 RARE_EGG_EXCLUSIVES = [
     "chingling",
@@ -82,6 +85,8 @@ async def egg_hatch_listener_func(
     """
     Listens for egg hatch messages and logs them.
     """
+    if not is_burger_shop_ongoing():
+        return
 
     embed = message.embeds[0] if message.embeds else None
     content = message.content if message.content else None
