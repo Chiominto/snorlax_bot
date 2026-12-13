@@ -7,6 +7,8 @@ from constants.paldea_galar_dict import rarity_meta
 from constants.server_currency import POINT_MAP, EVENT_EGG_EXCLUSIVES
 from utils.listener_func.rarespawn_listener import add_points_to_member
 from utils.logs.pretty_log import pretty_log
+from utils.functions.burger_shop import is_burger_shop_ongoing
+
 
 LOG_LABEL = "🥚 RESEARCH LAB EGG HATCH"
 
@@ -111,6 +113,10 @@ async def handle_res_egg_hatch(bot: discord.Client, message: discord.Message):
         label=LOG_LABEL,
         include_trace=False,
     )
+
+    if not is_burger_shop_ongoing():
+        return
+
     embed = message.embeds[0] if message.embeds else None
     if not embed:
         pretty_log(
